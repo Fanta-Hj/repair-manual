@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>板凳社区自动售货机维修手册</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sec: #6b7280;
+            --border: #e5e7eb;
+            --sidebar-w: 280px;
+            --header-h: 60px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+            background: var(--primary); color: white;
+            display: flex; align-items: center; padding: 0 20px;
+            z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 1.25rem; font-weight: 600; margin-left: 15px;}
+        .menu-btn {
+            display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;
+        }
+
+        .sidebar {
+            position: fixed; top: var(--header-h); left: 0; bottom: 0;
+            width: var(--sidebar-w); background: var(--card-bg);
+            border-right: 1px solid var(--border); overflow-y: auto;
+            padding: 20px 0; z-index: 900; transition: transform 0.3s ease;
+        }
+        .nav-group { margin-bottom: 20px; }
+        .nav-title {
+            padding: 10px 20px; font-size: 0.85rem; font-weight: 700;
+            color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-title i { color: var(--primary); }
+        .nav-item {
+            display: block; padding: 8px 20px 8px 45px; color: var(--text-main);
+            text-decoration: none; font-size: 0.95rem; transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background: var(--primary-light); color: var(--primary); }
+        .nav-item.active {
+            background: var(--primary-light); color: var(--primary);
+            border-left-color: var(--primary); font-weight: 600;
+        }
+
+        .main {
+            margin-left: var(--sidebar-w); margin-top: var(--header-h);
+            padding: 30px; max-width: 1200px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem; margin-bottom: 25px; padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary); display: inline-block;
+        }
+
+        .card {
+            background: var(--card-bg); border-radius: 12px; padding: 25px;
+            margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .card-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 15px;
+        }
+        .card-header h3 { font-size: 1.3rem; color: var(--text-main); }
+        
+        .definition {
+            background: #f9fafb; border-left: 4px solid var(--primary);
+            padding: 12px 15px; margin-bottom: 20px; border-radius: 0 8px 8px 0;
+            color: var(--text-sec); font-size: 0.95rem;
+        }
+        .definition strong { color: var(--text-main); }
+
+        /* 图片区域 */
+        .image-container {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .image-container img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            cursor: zoom-in;
+            background: #fff;
+        }
+        .image-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: var(--text-sec);
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .image-placeholder i { 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+            color: #d1d5db;
+        }
+        .image-placeholder span { font-size: 0.9rem; }
+
+        .table-title { font-size: 1rem; font-weight: 600; margin-bottom: 10px; color: var(--text-sec); }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { border: 1px solid var(--border); padding: 12px 15px; text-align: left; }
+        th { background: #f3f4f6; font-weight: 600; color: var(--text-main); white-space: nowrap; }
+        tr:nth-child(even) { background: #fcfcfd; }
+        tr:hover { background: #f0f7ff; }
+        td:first-child { font-weight: 500; color: #dc2626; white-space: nowrap; }
+
+        @media (max-width: 768px) {
+            .menu-btn { display: block; }
+            .sidebar { transform: translateX(-100%); box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
+            .sidebar.active { transform: translateX(0); }
+            .main { margin-left: 0; padding: 20px 15px; }
+            .card { padding: 15px; }
+            th, td { padding: 8px 10px; font-size: 0.85rem; }
+        }
+        
+        .overlay {
+            display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 800;
+        }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+        <h1><i class="fas fa-tools"></i> 板凳社区自动售货机维修手册</h1>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <nav id="navMenu"></nav>
+    </aside>
+
+    <main class="main" id="mainContent"></main>
+
+    <script>
+        // ============ 数据配置区（在这里修改图片路径）============
+        // 图片路径格式：images/文件名.jpg  （图片放在同目录的 images 文件夹里）
+        // 没有图片就留空：image: ""
+        const manualData = [
+            {
+                id: "sec-1", title: "1. 出货部分", icon: "fa-box-open",
+                items: [
+                    { id: "p-1-1", title: "1.1 托盘", image: "images/1.1-托盘.jpg", def: "自动售货机内用于放置售卖商品的部分", faults: [
+                        { f: "托盘下塌", c: "托盘轮掉落", s: "检查托盘后右侧和后左侧的托盘轮子是否掉落，然后重新安装托盘轮" },
+                        { f: "托盘推不进去", c: "右侧托盘线卡到托盘或后侧托盘线顶到货道电机", s: "将托盘拉出来，重新捋顺托盘线" }
+                    ]},
+                    { id: "p-1-2", title: "1.2 货道电机", image: "images/1.2-货道电机.jpg", def: "驱动弹簧螺旋旋转、从而将商品推出掉落的执行部件", faults: [
+                        { f: "电机不转或转动异常", c: "电机损坏", s: "更换电机" },
+                        { f: "电机不转或转动异常", c: "托盘线断线", s: "检查整根托盘线，找到断线位置并重新对接。或更换托盘线" }
+                    ]},
+                    { id: "p-1-3", title: "1.3 托盘线", image: "images/1.3-托盘线.jpg", def: "接主控板与各货道电机之间的电气线路/线束", faults: [
+                        { f: "托盘线断线", c: "托盘推拉扯到托盘线", s: "找到托盘线断线位置重新对接，或更换托盘线" },
+                        { f: "托盘线接触不良（非断线）", c: "托盘线插头氧化、松动或端子退针", s: "断电后重新插拔托盘线两端插头，检查端子是否退针" }
+                    ]},
+                    { id: "p-1-4", title: "1.4 弹簧", image: "images/1.4-弹簧.jpg", def: "货道的商品承载件和推送件", faults: [
+                        { f: "弹簧脱落", c: "弹簧固定端松动", s: "重新安装弹簧，同时检查弹簧固定卡扣是否完好" }
+                    ]}
+                ]
+            },
+            {
+                id: "sec-2", title: "2. 制冷部分", icon: "fa-snowflake",
+                items: [
+                    { id: "p-2-1", title: "2.1 温控器", image: "images/2.1-温控器.jpg", def: "监测并调节柜内温度的温控装置", faults: [
+                        { f: "温控器不亮", c: "制冷开关损坏", s: "更换制冷开关" },
+                        { f: "温控器不亮", c: "温控器损坏", s: "更换温控器" }
+                    ]},
+                    { id: "p-2-2", title: "2.2 蒸发箱", image: "images/2.2-蒸发箱.jpg", def: "制冷循环中的吸热换热器", faults: [
+                        { f: "蒸发器外部结冰", c: "蒸发风扇不转动", s: "打开蒸发器上方的钣金罩子，确认风机是否转动后，换新的风扇" }
+                    ]},
+                    { id: "p-2-3", title: "2.3 散热风扇", image: "images/2.3-散热风扇.jpg", def: "用于强制空气流动、对发热部件或换热部件进行冷却/通风的电动风扇", faults: [
+                        { f: "散热风扇不转或有噪声", c: "设备背部散热空间不足；轴承磨损、叶片变形/碰壳", s: "把压缩机组抽出来检查风扇，确认风扇损坏后更换" }
+                    ]},
+                    { id: "p-2-4", title: "2.4 冷凝器", image: "images/2.4-冷凝器.jpg", def: "将压缩机排出的高温高压制冷剂气体冷却、冷凝为液体的放热换热部件", faults: [
+                        { f: "冷凝器制冷剂泄漏", c: "腐蚀穿孔或硬物碰压变形", s: "补漏或者更换冷凝器" }
+                    ]},
+                    { id: "p-2-5", title: "2.5 压缩机", image: "images/2.5-压缩机.jpg", def: "制冷系统中吸入蒸发器回来的低压制冷剂气体、将其压缩为高温高压气体并排往冷凝器的核心动力部件", faults: [
+                        { f: "压缩机不启动", c: "散热空间不足致过热保护；启动电容损坏", s: "先恢复散热后，测启动电容，确认压缩机损坏后再更换压缩机" }
+                    ]}
+                ]
+            },
+            {
+                id: "sec-3", title: "3. 电箱部分", icon: "fa-microchip",
+                items: [
+                    { id: "p-3-1", title: "3.1 电源盒", image: "images/3.1-电源盒.jpg", def: "自动售货机内部用于将交流电转换为直流电的模块单元", faults: [
+                        { f: "电源盒无输出（供电不稳）", c: "配线短路；电源盒本身损坏", s: "先排查配线有无破皮、短路：有破皮时用绝缘胶布可靠包扎修复；配线完好无异常时，更换新的电源盒" }
+                    ]},
+                    { id: "p-3-2", title: "3.2 4G通讯板", image: "images/3.2-4G通讯板.jpg", def: "自动售货机（无屏扫码机）的无线通信与联网单元", faults: [
+                        { f: "4G板不启动", c: "电源盒无输出；板载保险熔断；主板电容击穿；供电端子松动", s: "先测电源盒输出电压，再查板载保险与供电端子；电容鼓包或保险熔断时更换4G通讯板" },
+                        { f: "无法联网（后台离线）", c: "SIM卡停机/欠费/无流量；天线未接或接头松动；4G模块损坏", s: "先查SIM卡状态与流量，检查天线接头并拧紧；替换天线测试；仍无法联网则更换4G板" },
+                        { f: "信号弱/频繁掉线", c: "天线损坏；当地基站信号弱；SIM卡限速", s: "将天线调整至设备顶部；替换天线测试；确认SIM卡状态" }
+                    ]},
+                    { id: "p-3-3", title: "3.3 下控板", image: "images/3.3-下控板.jpg", def: "自动售货机内部用于控制整个设备动作的核心模块单元", faults: [
+                        { f: "下控板不通电", c: "电源盒无输出；板载保险熔断；主板电容击穿；供电端子松动", s: "先测电源盒输出电压，再查板载保险与供电端子；电容鼓包或保险熔断时更换下控板" },
+                        { f: "部分货道无动作或动作错乱", c: "对应驱动通道损坏；货道电机排线松动/退针；托盘线接触不良", s: "将该货道电机与正常货道交叉换位，判断是电机、线束还是驱动通道；排线重新插紧，通道损坏则更换下控板" },
+                        { f: "与4G板通信中断", c: "通信排线松动；接口端子退针", s: "断电后重新插拔通信排线；仍异常则更换下控板" }
+                    ]},
+                    { id: "p-3-4", title: "3.4 配线", image: "images/3.4-配线.jpg", def: "自动售货机内部各控制单元及负载之间的连接线路", faults: [
+                        { f: "线路断路/短路", c: "磨损、鼠咬、端子退针", s: "排查线路，断路重新压接或焊接，短路修复绝缘或更换线段" },
+                        { f: "插头接触不良", c: "氧化、松动、潮气侵蚀", s: "断电后重新插拔，清洁触点，必要时更换插头" }
+                    ]}
+                ]
+            },
+            {
+                id: "sec-4", title: "4. 显示器部分", icon: "fa-desktop",
+                items: [
+                    { id: "p-4-1", title: "4.1 安卓板", image: "images/4.1-安卓板.jpg", def: "自动售货机的人机交互与显示控制单元", faults: [
+                        { f: "安卓板不启动", c: "供电异常；系统固件损坏；保险损坏", s: "先测安卓板供电电压是否正常；尝试重新刷写固件；无效则更换安卓板" },
+                        { f: "触摸无反应但显示正常", c: "安卓板USB触摸接口识别异常", s: "重新插拔触摸USB线，重启设备；或更换安卓板测试" },
+                        { f: "频繁重启/死机", c: "供电异常；散热不良；系统软件冲突", s: "测安卓板供电电压是否正常，清理安卓板灰尘，尝试恢复出厂或重刷固件" },
+                        { f: "无法联网", c: "有线网口损坏；板载WiFi/4G模块损坏；SIM卡停机/欠费/无流量；天线未接或接头松动", s: "先查网线、WiFi、SIM卡状态，核对APN设置，检查天线接头并拧紧；替换天线测试；仍无法联网则更换安卓板" }
+                    ]},
+                    { id: "p-4-2", title: "4.2 触摸转接板", image: "images/4.2-触摸转接板.jpg", def: "连接触摸屏与安卓板USB口之间的触摸信号转接与控制板", faults: [
+                        { f: "触摸完全无反应", c: "USB通信中断；转接板芯片损坏", s: "重新插拔两端连线；更换新转接板" },
+                        { f: "触摸时灵时不灵/局部区域失灵", c: "转接板与触摸屏排线接触不良；转接板受潮或氧化；转接板芯片损坏", s: "重新插紧排线，清洁触点；环境潮湿场所需做干燥处理，或更换新转换板" }
+                    ]},
+                    { id: "p-4-3", title: "4.3 恒流板", image: "images/4.3-恒流板.jpg", def: "为液晶屏背光LED灯条提供恒定电流驱动的背光驱动板", faults: [
+                        { f: "背光完全不亮", c: "恒流板无输出", s: "重新插拔安卓板与恒流板两端连线；更换恒流板" },
+                        { f: "屏幕闪烁", c: "恒流板输出不稳", s: "-" }
+                    ]},
+                    { id: "p-4-4", title: "4.4 触摸屏", image: "images/4.4-触摸屏.jpg", def: "覆盖在显示屏表面、用于检测用户触摸位置并转换为输入信号的交互部件", faults: [
+                        { f: "触摸无反应", c: "触摸屏本身损坏；触摸转换板损坏；安卓板USB触摸接口识别异常", s: "用替换法判断是屏还是转接板/安卓板问题，然后维修对应损坏部件" },
+                        { f: "触摸乱跳", c: "-", s: "-" },
+                        { f: "触摸偏移/局部不灵敏", c: "-", s: "-" },
+                        { f: "屏幕碎裂、有划痕", c: "外力磕碰", s: "更换触摸屏" }
+                    ]},
+                    { id: "p-4-5", title: "4.5 液晶屏", image: "images/4.5-液晶屏.jpg", def: "显示图像画面的平板显示部件", faults: [
+                        { f: "黑屏", c: "屏供电缺失；LVDS排线松动或损坏；屏本身故障", s: "测安卓板供电电压是否正常；重新插紧屏线；替换法判断是屏还是安卓板/恒流板" },
+                        { f: "花屏/条纹/显示错乱", c: "屏供电不良；屏本身故障", s: "替换法判断是屏还是安卓板/恒流板，后维修或更换对应部件" },
+                        { f: "局部暗斑、漏光", c: "屏体老化", s: "更换液晶屏" }
+                    ]},
+                    { id: "p-4-6", title: "4.6 天线", image: "images/4.6-天线.jpg", def: "用于发射和接收无线电波、实现无线通信信号的辐射与接收部件", faults: [
+                        { f: "信号弱/频繁掉线", c: "天线未接或接头松动；天线本身损坏", s: "检查天线接头是否拧紧，调整天线位置至于设备顶部，替换天线测试" }
+                    ]}
+                ]
+            }
+        ];
+        // =====================================================
+
+        // 渲染侧边栏
+        const navMenu = document.getElementById('navMenu');
+        manualData.forEach(sec => {
+            const group = document.createElement('div');
+            group.className = 'nav-group';
+            group.innerHTML = `<div class="nav-title"><i class="fas ${sec.icon}"></i> ${sec.title}</div>`;
+            sec.items.forEach(item => {
+                const a = document.createElement('a');
+                a.href = `#${item.id}`;
+                a.className = 'nav-item';
+                a.textContent = item.title;
+                a.onclick = () => { if(window.innerWidth <= 768) toggleSidebar(); };
+                group.appendChild(a);
+            });
+            navMenu.appendChild(group);
+        });
+
+        // 渲染主内容
+        const mainContent = document.getElementById('mainContent');
+        manualData.forEach(sec => {
+            const section = document.createElement('section');
+            section.id = sec.id;
+            section.innerHTML = `<h2 class="section-title"><i class="fas ${sec.icon}" style="color:var(--primary)"></i> ${sec.title}</h2>`;
+            
+            sec.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = item.id;
+                
+                // 图片区域：有图片显示图片，没图片显示占位符
+                let imageHtml = '';
+                if (item.image) {
+                    imageHtml = `
+                        <div class="image-container">
+                            <img src="${item.image}" alt="${item.title}" 
+                                 onclick="window.open(this.src)"
+                                 onerror="this.parentElement.outerHTML='<div class=\\'image-placeholder\\'><i class=\\'fas fa-image\\'></i><span>图片未找到：${item.image}</span></div>'">
+                        </div>
+                    `;
+                } else {
+                    imageHtml = `
+                        <div class="image-placeholder">
+                            <i class="fas fa-image"></i>
+                            <span>暂无部件图片</span>
+                        </div>
+                    `;
+                }
+
+                let tableRows = item.faults.map(f => `
+                    <tr>
+                        <td>${f.f}</td>
+                        <td>${f.c}</td>
+                        <td>${f.s}</td>
+                    </tr>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${item.title}</h3>
+                    </div>
+                    ${imageHtml}
+                    <div class="definition"><strong>定义：</strong> ${item.def}</div>
+                    <div class="table-title"><i class="fas fa-wrench"></i> 常见故障及排除方法</div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>常见故障</th><th>故障原因</th><th>故障排除</th></tr></thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+                `;
+                section.appendChild(card);
+            });
+            mainContent.appendChild(section);
+        });
+
+        // 移动端菜单
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+        menuBtn.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        // 滚动高亮
+        const navItems = document.querySelectorAll('.nav-item');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    navItems.forEach(item => item.classList.remove('active'));
+                    const activeLink = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+                    if(activeLink) activeLink.classList.add('active');
+                }
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+
+        document.querySelectorAll('.card').forEach(card => observer.observe(card));
+    </script>
+</body>
+</html>
